@@ -19,23 +19,26 @@ import type {
 
 export namespace FiscalDisclosureRow {
   export type PropertyKeys =
-    | 'companyName'
+    | 'canonicalTargetId'
+    | 'companyCode'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fiscalYear'
+    | 'fiscalYearLabel'
     | 'governanceStatus'
-    | 'operatingIncomeGrowthPct'
-    | 'operatingMarginPct'
+    | 'ontologyVerificationState'
+    | 'operatingIncomeYen'
+    | 'repositoryAnchorId'
     | 'revenueGrowthPct'
-    | 'totalAssetsGrowthPct'
+    | 'revenueYen'
+    | 'totalAssetsYen'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly holdEntries: HoldLedgerEntry.ObjectSet;
-    readonly scanningRuns: DetectionRun.ObjectSet;
+    readonly parentRun: $SingleLinkAccessor<DetectionRun>;
     readonly scoreResults: ScoreResult.ObjectSet;
   }
 
@@ -43,9 +46,15 @@ export namespace FiscalDisclosureRow {
     /**
      *   property status: active
      *
-     *   display name: 'CompanyName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly companyName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompanyCode'
+     */
+    readonly companyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +82,9 @@ export namespace FiscalDisclosureRow {
     /**
      *   property status: active
      *
-     *   display name: 'FiscalYear'
+     *   display name: 'FiscalYearLabel'
      */
-    readonly fiscalYear: $PropType['string'] | undefined;
+    readonly fiscalYearLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,15 +94,21 @@ export namespace FiscalDisclosureRow {
     /**
      *   property status: active
      *
-     *   display name: 'OperatingIncomeGrowthPct'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly operatingIncomeGrowthPct: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperatingMarginPct'
+     *   display name: 'OperatingIncomeYen'
      */
-    readonly operatingMarginPct: $PropType['double'] | undefined;
+    readonly operatingIncomeYen: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,9 +118,15 @@ export namespace FiscalDisclosureRow {
     /**
      *   property status: active
      *
-     *   display name: 'TotalAssetsGrowthPct'
+     *   display name: 'RevenueYen'
      */
-    readonly totalAssetsGrowthPct: $PropType['double'] | undefined;
+    readonly revenueYen: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalAssetsYen'
+     */
+    readonly totalAssetsYen: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +169,7 @@ export interface FiscalDisclosureRow extends $ObjectTypeDefinition {
     strictProps: FiscalDisclosureRow.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FiscalDisclosureRow';
-    description: 'A single company-fiscal-year row of financial-disclosure metrics subject to anomaly screening.';
+    description: "A single row of a public company's financial disclosure data, containing metrics such as revenue, operating income, and total assets.";
     displayName: 'Fiscal Disclosure Row';
     icon: {
       type: 'blueprint';
@@ -157,14 +178,14 @@ export interface FiscalDisclosureRow extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       holdEntries: $ObjectMetadata.Link<HoldLedgerEntry, true>;
-      scanningRuns: $ObjectMetadata.Link<DetectionRun, true>;
+      parentRun: $ObjectMetadata.Link<DetectionRun, false>;
       scoreResults: $ObjectMetadata.Link<ScoreResult, true>;
     };
     pluralDisplayName: '';
@@ -174,9 +195,15 @@ export interface FiscalDisclosureRow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompanyName'
+       *   display name: 'CanonicalTargetId'
        */
-      companyName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompanyCode'
+       */
+      companyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +231,9 @@ export interface FiscalDisclosureRow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FiscalYear'
+       *   display name: 'FiscalYearLabel'
        */
-      fiscalYear: $PropertyDef<'string', 'nullable', 'single'>;
+      fiscalYearLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +243,21 @@ export interface FiscalDisclosureRow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OperatingIncomeGrowthPct'
+       *   display name: 'OntologyVerificationState'
        */
-      operatingIncomeGrowthPct: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperatingMarginPct'
+       *   display name: 'OperatingIncomeYen'
        */
-      operatingMarginPct: $PropertyDef<'double', 'nullable', 'single'>;
+      operatingIncomeYen: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,9 +267,15 @@ export interface FiscalDisclosureRow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TotalAssetsGrowthPct'
+       *   display name: 'RevenueYen'
        */
-      totalAssetsGrowthPct: $PropertyDef<'double', 'nullable', 'single'>;
+      revenueYen: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalAssetsYen'
+       */
+      totalAssetsYen: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

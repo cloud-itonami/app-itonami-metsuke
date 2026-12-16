@@ -17,30 +17,52 @@ import type {
 
 export namespace PolicyRule {
   export type PropertyKeys =
+    | 'activationTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deactivationTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleCategory'
     | 'ruleName'
-    | 'thresholdOperatingIncomeGrowth'
-    | 'thresholdRevenueGrowth'
-    | 'thresholdTotalAssetsGrowth'
+    | 'thresholdValue'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly applyingRuns: $SingleLinkAccessor<DetectionRun>;
+    readonly governingRun: $SingleLinkAccessor<DetectionRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'ActivationTimestamp'
+     */
+    readonly activationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeactivationTimestamp'
+     */
+    readonly deactivationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +96,33 @@ export namespace PolicyRule {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleCategory'
+     */
+    readonly ruleCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RuleName'
      */
     readonly ruleName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ThresholdOperatingIncomeGrowth'
+     *   display name: 'ThresholdValue'
      */
-    readonly thresholdOperatingIncomeGrowth: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ThresholdRevenueGrowth'
-     */
-    readonly thresholdRevenueGrowth: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ThresholdTotalAssetsGrowth'
-     */
-    readonly thresholdTotalAssetsGrowth: $PropType['double'] | undefined;
+    readonly thresholdValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface PolicyRule extends $ObjectTypeDefinition {
     strictProps: PolicyRule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PolicyRule';
-    description: 'A statistical policy rule defining a multi-metric co-movement pattern that triggers flagging.';
+    description: 'A governance rule that defines thresholds or conditions under which a fiscal disclosure row should be flagged or held.';
     displayName: 'Policy Rule';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface PolicyRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      applyingRuns: $ObjectMetadata.Link<DetectionRun, false>;
+      governingRun: $ObjectMetadata.Link<DetectionRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,27 @@ export interface PolicyRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ActivationTimestamp'
+       */
+      activationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeactivationTimestamp'
+       */
+      deactivationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +243,33 @@ export interface PolicyRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleCategory'
+       */
+      ruleCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RuleName'
        */
       ruleName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ThresholdOperatingIncomeGrowth'
+       *   display name: 'ThresholdValue'
        */
-      thresholdOperatingIncomeGrowth: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ThresholdRevenueGrowth'
-       */
-      thresholdRevenueGrowth: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ThresholdTotalAssetsGrowth'
-       */
-      thresholdTotalAssetsGrowth: $PropertyDef<'double', 'nullable', 'single'>;
+      thresholdValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeAnomalyScore {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    compositeScore: {
-      displayName: 'CompositeScore';
+    anomalyScore: {
+      displayName: 'AnomalyScore';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     confidenceLevel: {
       displayName: 'ConfidenceLevel';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
+    };
+    contributingFactors: {
+      displayName: 'ContributingFactors';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,6 +71,18 @@ export namespace computeAnomalyScore {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     scoreTimestamp: {
       displayName: 'ScoreTimestamp';
       multiplicity: false;
@@ -80,12 +104,16 @@ export namespace computeAnomalyScore {
   };
 
   /**
-   * Calculates the composite anomaly score for a disclosure row against active policy rules.
+   * Computes the anomaly score for a fiscal disclosure row based on active policy rules and historical baselines.
    */
   export interface Params {
-    readonly compositeScore: ActionParam.PrimitiveType<'double'>;
+    readonly anomalyScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly confidenceLevel: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confidenceLevel?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly contributingFactors: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,6 +127,10 @@ export namespace computeAnomalyScore {
 
     readonly isAboveThreshold?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly scoreTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
@@ -109,7 +141,7 @@ export namespace computeAnomalyScore {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Calculates the composite anomaly score for a disclosure row against active policy rules.
+     * Computes the anomaly score for a fiscal disclosure row based on active policy rules and historical baselines.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeAnomalyScore.Params,
@@ -124,20 +156,24 @@ export namespace computeAnomalyScore {
 }
 
 /**
- * Calculates the composite anomaly score for a disclosure row against active policy rules.
+ * Computes the anomaly score for a fiscal disclosure row based on active policy rules and historical baselines.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} compositeScore
- * @param {ActionParam.PrimitiveType<"double">} confidenceLevel
+ * @param {ActionParam.PrimitiveType<"double">} anomalyScore
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [confidenceLevel]
+ * @param {ActionParam.PrimitiveType<"string">} contributingFactors
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isAboveThreshold]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} scoreTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +181,7 @@ export namespace computeAnomalyScore {
 export interface computeAnomalyScore extends ActionDefinition<computeAnomalyScore.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeAnomalyScore';
-    description: 'Calculates the composite anomaly score for a disclosure row against active policy rules.';
+    description: 'Computes the anomaly score for a fiscal disclosure row based on active policy rules and historical baselines.';
     displayName: 'Compute Anomaly Score';
     modifiedEntities: {
       ScoreResult: {

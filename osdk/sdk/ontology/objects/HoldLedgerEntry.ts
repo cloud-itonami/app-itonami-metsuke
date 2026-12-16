@@ -17,14 +17,18 @@ import type {
 
 export namespace HoldLedgerEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'holdReason'
     | 'holdTimestamp'
-    | 'isPublished'
+    | 'isPermanent'
     | 'narrativeDraft'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'reviewerNote'
     | 'updatedAt'
     | 'validationDigest';
@@ -34,6 +38,12 @@ export namespace HoldLedgerEntry {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,21 +77,39 @@ export namespace HoldLedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'HoldReason'
+     */
+    readonly holdReason: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'HoldTimestamp'
      */
     readonly holdTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'IsPermanent'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly isPermanent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'NarrativeDraft'
      */
     readonly narrativeDraft: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface HoldLedgerEntry extends $ObjectTypeDefinition {
     strictProps: HoldLedgerEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HoldLedgerEntry';
-    description: 'An append-only ledger entry recording that a flagged row is permanently held and never auto-published.';
+    description: 'An append-only ledger record that permanently holds a flagged fiscal disclosure row, preventing any auto-publish or external disclosure.';
     displayName: 'Hold Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface HoldLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       heldRow: $ObjectMetadata.Link<FiscalDisclosureRow, false>;
@@ -151,6 +179,12 @@ export interface HoldLedgerEntry extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,21 +218,39 @@ export interface HoldLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'HoldReason'
+       */
+      holdReason: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'HoldTimestamp'
        */
       holdTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'IsPermanent'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPermanent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'NarrativeDraft'
        */
       narrativeDraft: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

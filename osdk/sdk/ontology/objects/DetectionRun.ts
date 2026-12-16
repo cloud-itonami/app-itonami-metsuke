@@ -3,7 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FiscalDisclosureRow } from './FiscalDisclosureRow.js';
 import type { PolicyRule } from './PolicyRule.js';
-import type { LexiconTerm } from './LexiconTerm.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +20,43 @@ import type {
 
 export namespace DetectionRun {
   export type PropertyKeys =
+    | 'anomaliesFlagged'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fiscalYearLabel'
     | 'governanceStatus'
-    | 'pipelineVersion'
-    | 'rowsFlagged'
+    | 'ontologyVerificationState'
+    | 'pipelineStatus'
+    | 'repositoryAnchorId'
     | 'rowsScanned'
     | 'runTimestamp'
-    | 'status'
+    | 'targetCompanyCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly appliedRules: PolicyRule.ObjectSet;
-    readonly lexiconTerms: LexiconTerm.ObjectSet;
-    readonly scannedRows: $SingleLinkAccessor<FiscalDisclosureRow>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly rowsScannedViaRunContainsDisclosureRow: FiscalDisclosureRow.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AnomaliesFlagged'
+     */
+    readonly anomaliesFlagged: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,21 +84,33 @@ export namespace DetectionRun {
     /**
      *   property status: active
      *
+     *   display name: 'FiscalYearLabel'
+     */
+    readonly fiscalYearLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pipelineVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RowsFlagged'
+     *   display name: 'PipelineStatus'
      */
-    readonly rowsFlagged: $PropType['integer'] | undefined;
+    readonly pipelineStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +126,9 @@ export namespace DetectionRun {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'TargetCompanyCode'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly targetCompanyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +171,7 @@ export interface DetectionRun extends $ObjectTypeDefinition {
     strictProps: DetectionRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DetectionRun';
-    description: 'A single execution of the anomaly-detection pipeline across a set of fiscal disclosure rows.';
+    description: 'A single invocation of the metsuke statistical pipeline against a set of fiscal disclosure rows for a given company and fiscal year.';
     displayName: 'Detection Run';
     icon: {
       type: 'blueprint';
@@ -150,20 +180,33 @@ export interface DetectionRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       appliedRules: $ObjectMetadata.Link<PolicyRule, true>;
-      lexiconTerms: $ObjectMetadata.Link<LexiconTerm, true>;
-      scannedRows: $ObjectMetadata.Link<FiscalDisclosureRow, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      rowsScannedViaRunContainsDisclosureRow: $ObjectMetadata.Link<FiscalDisclosureRow, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AnomaliesFlagged'
+       */
+      anomaliesFlagged: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,21 +234,33 @@ export interface DetectionRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FiscalYearLabel'
+       */
+      fiscalYearLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      pipelineVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RowsFlagged'
+       *   display name: 'PipelineStatus'
        */
-      rowsFlagged: $PropertyDef<'integer', 'nullable', 'single'>;
+      pipelineStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +276,9 @@ export interface DetectionRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'TargetCompanyCode'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      targetCompanyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

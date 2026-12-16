@@ -2,7 +2,7 @@
   "actionTypes": {
     "compute-anomaly-score": {
       "apiName": "compute-anomaly-score",
-      "description": "Calculates the composite anomaly score for a disclosure row against active policy rules.",
+      "description": "Computes the anomaly score for a fiscal disclosure row based on active policy rules and historical baselines.",
       "displayName": "Compute Anomaly Score",
       "operations": [
         {
@@ -11,13 +11,22 @@
         }
       ],
       "parameters": {
-        "compositeScore": {
+        "anomalyScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "CompositeScore",
+          "displayName": "AnomalyScore",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "confidenceLevel": {
@@ -26,6 +35,15 @@
           },
           "description": "",
           "displayName": "ConfidenceLevel",
+          "required": false,
+          "typeClasses": []
+        },
+        "contributingFactors": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContributingFactors",
           "required": true,
           "typeClasses": []
         },
@@ -127,6 +145,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "scoreTimestamp": {
           "dataType": {
             "type": "timestamp"
@@ -160,7 +196,7 @@
     },
     "deactivate-policy-rule": {
       "apiName": "deactivate-policy-rule",
-      "description": "Sets a policy rule to inactive status, removing it from future detection runs.",
+      "description": "Deactivates a policy rule, recording the deactivation timestamp and invalidating the validation digest.",
       "displayName": "Deactivate Policy Rule",
       "operations": [
         {
@@ -169,6 +205,24 @@
         }
       ],
       "parameters": {
+        "activationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivationTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -176,6 +230,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deactivationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeactivationTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -267,6 +330,33 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "ruleCategory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RuleCategory",
+          "required": true,
+          "typeClasses": []
+        },
         "ruleName": {
           "dataType": {
             "type": "string"
@@ -276,31 +366,13 @@
           "required": true,
           "typeClasses": []
         },
-        "thresholdOperatingIncomeGrowth": {
+        "thresholdValue": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ThresholdOperatingIncomeGrowth",
+          "displayName": "ThresholdValue",
           "required": true,
-          "typeClasses": []
-        },
-        "thresholdRevenueGrowth": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ThresholdRevenueGrowth",
-          "required": true,
-          "typeClasses": []
-        },
-        "thresholdTotalAssetsGrowth": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ThresholdTotalAssetsGrowth",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +399,7 @@
     },
     "flag-disclosure-row": {
       "apiName": "flag-disclosure-row",
-      "description": "Marks a fiscal disclosure row as flagged based on policy rule evaluation.",
+      "description": "Marks a fiscal disclosure row as flagged when its anomaly score exceeds the active policy threshold.",
       "displayName": "Flag Disclosure Row",
       "operations": [
         {
@@ -336,12 +408,21 @@
         }
       ],
       "parameters": {
-        "companyName": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CompanyName",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "companyCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CompanyCode",
           "required": true,
           "typeClasses": []
         },
@@ -399,12 +480,12 @@
             }
           }
         },
-        "fiscalYear": {
+        "fiscalYearLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FiscalYear",
+          "displayName": "FiscalYearLabel",
           "required": true,
           "typeClasses": []
         },
@@ -443,21 +524,30 @@
             }
           }
         },
-        "operatingIncomeGrowthPct": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "OperatingIncomeGrowthPct",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "operatingMarginPct": {
+        "operatingIncomeYen": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "OperatingMarginPct",
+          "displayName": "OperatingIncomeYen",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -467,15 +557,24 @@
           },
           "description": "",
           "displayName": "RevenueGrowthPct",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "totalAssetsGrowthPct": {
+        "revenueYen": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "TotalAssetsGrowthPct",
+          "displayName": "RevenueYen",
+          "required": true,
+          "typeClasses": []
+        },
+        "totalAssetsYen": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalAssetsYen",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +602,7 @@
     },
     "initiate-detection-run": {
       "apiName": "initiate-detection-run",
-      "description": "Creates a new detection run record and begins scanning disclosure rows.",
+      "description": "Creates a new DetectionRun for a specified company and fiscal year, triggering the metsuke statistical pipeline.",
       "displayName": "Initiate Detection Run",
       "operations": [
         {
@@ -512,6 +611,24 @@
         }
       ],
       "parameters": {
+        "anomaliesFlagged": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "AnomaliesFlagged",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -566,6 +683,15 @@
             }
           }
         },
+        "fiscalYearLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FiscalYearLabel",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -601,21 +727,30 @@
             }
           }
         },
-        "pipelineVersion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PipelineVersion",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "rowsFlagged": {
+        "pipelineStatus": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RowsFlagged",
+          "displayName": "PipelineStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -625,7 +760,7 @@
           },
           "description": "",
           "displayName": "RowsScanned",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "runTimestamp": {
@@ -637,13 +772,13 @@
           "required": true,
           "typeClasses": []
         },
-        "status": {
+        "targetCompanyCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
-          "required": false,
+          "displayName": "TargetCompanyCode",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +805,7 @@
     },
     "record-permanent-hold": {
       "apiName": "record-permanent-hold",
-      "description": "Appends a permanent hold entry to the ledger for a flagged row, preventing auto-publication.",
+      "description": "Appends a permanent hold entry to the ledger for a flagged disclosure row, preventing any auto-publish.",
       "displayName": "Record Permanent Hold",
       "operations": [
         {
@@ -679,6 +814,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -768,6 +912,15 @@
             }
           }
         },
+        "holdReason": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HoldReason",
+          "required": true,
+          "typeClasses": []
+        },
         "holdTimestamp": {
           "dataType": {
             "type": "timestamp"
@@ -777,12 +930,12 @@
           "required": true,
           "typeClasses": []
         },
-        "isPublished": {
+        "isPermanent": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "IsPermanent",
           "required": true,
           "typeClasses": []
         },
@@ -792,7 +945,25 @@
           },
           "description": "",
           "displayName": "NarrativeDraft",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "reviewerNote": {
@@ -829,117 +1000,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-metsuke under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DetectionRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,11 +1111,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "scannedRows",
-          "cardinality": "ONE",
-          "displayName": "scannedRows",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FiscalDisclosureRow.row-scanned-by-run.DetectionRun",
+          "apiName": "rowsScannedViaRunContainsDisclosureRow",
+          "cardinality": "MANY",
+          "displayName": "rowsScannedViaRunContainsDisclosureRow",
+          "linkTypeRid": "ri.DetectionRun.run-contains-disclosure-row.FiscalDisclosureRow",
           "objectTypeApiName": "FiscalDisclosureRow",
           "status": "ACTIVE"
         },
@@ -960,16 +1122,26 @@
           "apiName": "appliedRules",
           "cardinality": "MANY",
           "displayName": "appliedRules",
-          "linkTypeRid": "ri.DetectionRun.run-applied-rules.PolicyRule",
+          "linkTypeRid": "ri.DetectionRun.run-governed-by-policy.PolicyRule",
           "objectTypeApiName": "PolicyRule",
           "status": "ACTIVE"
         },
         {
-          "apiName": "lexiconTerms",
-          "cardinality": "MANY",
-          "displayName": "lexiconTerms",
-          "linkTypeRid": "ri.DetectionRun.run-used-lexicon.LexiconTerm",
-          "objectTypeApiName": "LexiconTerm",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.metsuke-anomaly-detection-to-repository-anchor.DetectionRun",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.metsuke-anomaly-detection-to-canonical-parent.DetectionRun",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -977,7 +1149,7 @@
         "aliases": [],
         "apiName": "DetectionRun",
         "datasources": [],
-        "description": "A single execution of the anomaly-detection pipeline across a set of fiscal disclosure rows.",
+        "description": "A single invocation of the metsuke statistical pipeline against a set of fiscal disclosure rows for a given company and fiscal year.",
         "displayName": "Detection Run",
         "icon": {
           "color": "#2D72D2",
@@ -987,6 +1159,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "anomaliesFlagged": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "AnomaliesFlagged",
+            "rid": "ri.DetectionRun.anomaliesFlagged",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DetectionRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1035,6 +1231,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "fiscalYearLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FiscalYearLabel",
+            "rid": "ri.DetectionRun.fiscalYearLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1047,24 +1255,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pipelineVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PipelineVersion",
-            "rid": "ri.DetectionRun.pipelineVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DetectionRun.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rowsFlagged": {
+          "pipelineStatus": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RowsFlagged",
-            "rid": "ri.DetectionRun.rowsFlagged",
+            "displayName": "PipelineStatus",
+            "rid": "ri.DetectionRun.pipelineStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DetectionRun.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1095,12 +1315,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "targetCompanyCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.DetectionRun.status",
+            "displayName": "TargetCompanyCode",
+            "rid": "ri.DetectionRun.targetCompanyCode",
             "status": {
               "type": "active"
             },
@@ -1141,7 +1361,7 @@
     "FiscalDisclosureRow": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1150,10 +1370,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "scanningRuns",
-          "cardinality": "MANY",
-          "displayName": "scanningRuns",
-          "linkTypeRid": "ri.FiscalDisclosureRow.row-scanned-by-run.DetectionRun",
+          "apiName": "parentRun",
+          "cardinality": "ONE",
+          "displayName": "parentRun",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DetectionRun.run-contains-disclosure-row.FiscalDisclosureRow",
           "objectTypeApiName": "DetectionRun",
           "status": "ACTIVE"
         },
@@ -1161,7 +1382,7 @@
           "apiName": "scoreResults",
           "cardinality": "MANY",
           "displayName": "scoreResults",
-          "linkTypeRid": "ri.FiscalDisclosureRow.row-scored-by-result.ScoreResult",
+          "linkTypeRid": "ri.FiscalDisclosureRow.row-scored-by.ScoreResult",
           "objectTypeApiName": "ScoreResult",
           "status": "ACTIVE"
         },
@@ -1169,7 +1390,7 @@
           "apiName": "holdEntries",
           "cardinality": "MANY",
           "displayName": "holdEntries",
-          "linkTypeRid": "ri.FiscalDisclosureRow.flagged-row-held-in-ledger.HoldLedgerEntry",
+          "linkTypeRid": "ri.FiscalDisclosureRow.row-held-by-ledger.HoldLedgerEntry",
           "objectTypeApiName": "HoldLedgerEntry",
           "status": "ACTIVE"
         }
@@ -1178,7 +1399,7 @@
         "aliases": [],
         "apiName": "FiscalDisclosureRow",
         "datasources": [],
-        "description": "A single company-fiscal-year row of financial-disclosure metrics subject to anomaly screening.",
+        "description": "A single row of a public company's financial disclosure data, containing metrics such as revenue, operating income, and total assets.",
         "displayName": "Fiscal Disclosure Row",
         "icon": {
           "color": "#2D72D2",
@@ -1188,12 +1409,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "companyName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CompanyName",
-            "rid": "ri.FiscalDisclosureRow.companyName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FiscalDisclosureRow.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "companyCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CompanyCode",
+            "rid": "ri.FiscalDisclosureRow.companyCode",
             "status": {
               "type": "active"
             },
@@ -1248,12 +1481,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fiscalYear": {
+          "fiscalYearLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FiscalYear",
-            "rid": "ri.FiscalDisclosureRow.fiscalYear",
+            "displayName": "FiscalYearLabel",
+            "rid": "ri.FiscalDisclosureRow.fiscalYearLabel",
             "status": {
               "type": "active"
             },
@@ -1272,24 +1505,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "operatingIncomeGrowthPct": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "OperatingIncomeGrowthPct",
-            "rid": "ri.FiscalDisclosureRow.operatingIncomeGrowthPct",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FiscalDisclosureRow.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "operatingMarginPct": {
+          "operatingIncomeYen": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "OperatingMarginPct",
-            "rid": "ri.FiscalDisclosureRow.operatingMarginPct",
+            "displayName": "OperatingIncomeYen",
+            "rid": "ri.FiscalDisclosureRow.operatingIncomeYen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FiscalDisclosureRow.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1308,12 +1553,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalAssetsGrowthPct": {
+          "revenueYen": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "TotalAssetsGrowthPct",
-            "rid": "ri.FiscalDisclosureRow.totalAssetsGrowthPct",
+            "displayName": "RevenueYen",
+            "rid": "ri.FiscalDisclosureRow.revenueYen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalAssetsYen": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalAssetsYen",
+            "rid": "ri.FiscalDisclosureRow.totalAssetsYen",
             "status": {
               "type": "active"
             },
@@ -1354,7 +1611,7 @@
     "HoldLedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1367,7 +1624,7 @@
           "cardinality": "ONE",
           "displayName": "heldRow",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FiscalDisclosureRow.flagged-row-held-in-ledger.HoldLedgerEntry",
+          "linkTypeRid": "ri.FiscalDisclosureRow.row-held-by-ledger.HoldLedgerEntry",
           "objectTypeApiName": "FiscalDisclosureRow",
           "status": "ACTIVE"
         }
@@ -1376,7 +1633,7 @@
         "aliases": [],
         "apiName": "HoldLedgerEntry",
         "datasources": [],
-        "description": "An append-only ledger entry recording that a flagged row is permanently held and never auto-published.",
+        "description": "An append-only ledger record that permanently holds a flagged fiscal disclosure row, preventing any auto-publish or external disclosure.",
         "displayName": "Hold Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1386,6 +1643,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HoldLedgerEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1446,6 +1715,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "holdReason": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HoldReason",
+            "rid": "ri.HoldLedgerEntry.holdReason",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "holdTimestamp": {
             "dataType": {
               "type": "timestamp"
@@ -1458,12 +1739,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "isPermanent": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.HoldLedgerEntry.isPublished",
+            "displayName": "IsPermanent",
+            "rid": "ri.HoldLedgerEntry.isPermanent",
             "status": {
               "type": "active"
             },
@@ -1476,6 +1757,30 @@
             },
             "displayName": "NarrativeDraft",
             "rid": "ri.HoldLedgerEntry.narrativeDraft",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HoldLedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HoldLedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1528,7 +1833,7 @@
     "LexiconTerm": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1537,12 +1842,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "referencingRuns",
+          "apiName": "annotatedScore",
           "cardinality": "ONE",
-          "displayName": "referencingRuns",
+          "displayName": "annotatedScore",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DetectionRun.run-used-lexicon.LexiconTerm",
-          "objectTypeApiName": "DetectionRun",
+          "linkTypeRid": "ri.ScoreResult.score-annotated-by-term.LexiconTerm",
+          "objectTypeApiName": "ScoreResult",
           "status": "ACTIVE"
         }
       ],
@@ -1550,7 +1855,7 @@
         "aliases": [],
         "apiName": "LexiconTerm",
         "datasources": [],
-        "description": "A term in the domain lexicon used by the detection pipeline for consistent metric interpretation.",
+        "description": "A term in the metsuke lexicon used to classify, describe, or annotate financial disclosure patterns and anomaly types.",
         "displayName": "Lexicon Term",
         "icon": {
           "color": "#2D72D2",
@@ -1560,12 +1865,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LexiconTerm.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.LexiconTerm.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "definition": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Definition",
+            "rid": "ri.LexiconTerm.definition",
             "status": {
               "type": "active"
             },
@@ -1620,36 +1949,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeprecated": {
+          "isCanonical": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDeprecated",
-            "rid": "ri.LexiconTerm.isDeprecated",
+            "displayName": "IsCanonical",
+            "rid": "ri.LexiconTerm.isCanonical",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "termDefinition": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TermDefinition",
-            "rid": "ri.LexiconTerm.termDefinition",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LexiconTerm.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "termName": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TermName",
-            "rid": "ri.LexiconTerm.termName",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LexiconTerm.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "termCategory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TermCategory",
+            "rid": "ri.LexiconTerm.termCategory",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "termJapanese": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TermJapanese",
+            "rid": "ri.LexiconTerm.termJapanese",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "termRomaji": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TermRomaji",
+            "rid": "ri.LexiconTerm.termRomaji",
             "status": {
               "type": "active"
             },
@@ -1690,7 +2055,7 @@
     "PolicyRule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1699,11 +2064,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "applyingRuns",
+          "apiName": "governingRun",
           "cardinality": "ONE",
-          "displayName": "applyingRuns",
+          "displayName": "governingRun",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DetectionRun.run-applied-rules.PolicyRule",
+          "linkTypeRid": "ri.DetectionRun.run-governed-by-policy.PolicyRule",
           "objectTypeApiName": "DetectionRun",
           "status": "ACTIVE"
         }
@@ -1712,7 +2077,7 @@
         "aliases": [],
         "apiName": "PolicyRule",
         "datasources": [],
-        "description": "A statistical policy rule defining a multi-metric co-movement pattern that triggers flagging.",
+        "description": "A governance rule that defines thresholds or conditions under which a fiscal disclosure row should be flagged or held.",
         "displayName": "Policy Rule",
         "icon": {
           "color": "#2D72D2",
@@ -1722,12 +2087,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "activationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivationTimestamp",
+            "rid": "ri.PolicyRule.activationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PolicyRule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.PolicyRule.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deactivationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeactivationTimestamp",
+            "rid": "ri.PolicyRule.deactivationTimestamp",
             "status": {
               "type": "active"
             },
@@ -1794,6 +2195,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PolicyRule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PolicyRule.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ruleCategory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RuleCategory",
+            "rid": "ri.PolicyRule.ruleCategory",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "ruleName": {
             "dataType": {
               "type": "string"
@@ -1806,36 +2243,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "thresholdOperatingIncomeGrowth": {
+          "thresholdValue": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "ThresholdOperatingIncomeGrowth",
-            "rid": "ri.PolicyRule.thresholdOperatingIncomeGrowth",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "thresholdRevenueGrowth": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ThresholdRevenueGrowth",
-            "rid": "ri.PolicyRule.thresholdRevenueGrowth",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "thresholdTotalAssetsGrowth": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ThresholdTotalAssetsGrowth",
-            "rid": "ri.PolicyRule.thresholdTotalAssetsGrowth",
+            "displayName": "ThresholdValue",
+            "rid": "ri.PolicyRule.thresholdValue",
             "status": {
               "type": "active"
             },
@@ -1876,7 +2289,7 @@
     "ScoreResult": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1889,8 +2302,16 @@
           "cardinality": "ONE",
           "displayName": "scoredRow",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FiscalDisclosureRow.row-scored-by-result.ScoreResult",
+          "linkTypeRid": "ri.FiscalDisclosureRow.row-scored-by.ScoreResult",
           "objectTypeApiName": "FiscalDisclosureRow",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "annotatingTerms",
+          "cardinality": "MANY",
+          "displayName": "annotatingTerms",
+          "linkTypeRid": "ri.ScoreResult.score-annotated-by-term.LexiconTerm",
+          "objectTypeApiName": "LexiconTerm",
           "status": "ACTIVE"
         }
       ],
@@ -1898,7 +2319,7 @@
         "aliases": [],
         "apiName": "ScoreResult",
         "datasources": [],
-        "description": "The composite anomaly score computed for a single fiscal disclosure row against active policy rules.",
+        "description": "The output of the anomaly scoring pipeline for a single fiscal disclosure row, containing the computed anomaly score and contributing factors.",
         "displayName": "Score Result",
         "icon": {
           "color": "#2D72D2",
@@ -1908,12 +2329,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "compositeScore": {
+          "anomalyScore": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "CompositeScore",
-            "rid": "ri.ScoreResult.compositeScore",
+            "displayName": "AnomalyScore",
+            "rid": "ri.ScoreResult.anomalyScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScoreResult.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1926,6 +2359,18 @@
             },
             "displayName": "ConfidenceLevel",
             "rid": "ri.ScoreResult.confidenceLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contributingFactors": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContributingFactors",
+            "rid": "ri.ScoreResult.contributingFactors",
             "status": {
               "type": "active"
             },
@@ -2004,6 +2449,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScoreResult.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScoreResult.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "scoreTimestamp": {
             "dataType": {
               "type": "timestamp"
@@ -2046,54 +2515,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "metsukeAnomalyDetectionGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "metsukeAnomalyDetectionGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.metsuke-anomaly-detection-to-repository-anchor.DetectionRun",
+          "objectTypeApiName": "DetectionRun",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "metsukeAnomalyDetectionDomainItems",
+          "cardinality": "MANY",
+          "displayName": "metsukeAnomalyDetectionDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.metsuke-anomaly-detection-to-canonical-parent.DetectionRun",
+          "objectTypeApiName": "DetectionRun",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiMetsuke",
-    "description": "Statistical anomaly-detection ontology for public-company financial disclosures, modeling flagged fiscal-year rows, detection runs, policy rules, scoring results, and the append-only hold ledger.",
+    "description": "Statistical anomaly-detection ontology for public-company financial disclosures, modelling detection runs, fiscal rows, policy rules, hold ledger entries, lexicon terms, and anomaly scores with govern",
     "displayName": "Metsuke Anomaly Detection Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-metsuke-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

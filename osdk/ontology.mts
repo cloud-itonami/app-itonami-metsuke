@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,99 +34,147 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-metsuke under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objFiscalDisclosureRow = defineObject({
-  apiName: "FiscalDisclosureRow",
-  displayName: "Fiscal Disclosure Row",
-  pluralDisplayName: "Fiscal Disclosure Rows",
-  description: "A single company-fiscal-year row of financial-disclosure metrics subject to anomaly screening.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    companyName: str(),
-    fiscalYear: str(),
-    revenueGrowthPct: dbl(),
-    operatingIncomeGrowthPct: dbl(),
-    totalAssetsGrowthPct: dbl(),
-    operatingMarginPct: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objDetectionRun = defineObject({
   apiName: "DetectionRun",
   displayName: "Detection Run",
   pluralDisplayName: "Detection Runs",
-  description: "A single execution of the anomaly-detection pipeline across a set of fiscal disclosure rows.",
+  description: "A single invocation of the metsuke statistical pipeline against a set of fiscal disclosure rows for a given company and fiscal year.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     runTimestamp: ts(),
-    pipelineVersion: str(),
+    targetCompanyCode: str(),
+    fiscalYearLabel: str(),
+    pipelineStatus: str(),
     rowsScanned: int(),
-    rowsFlagged: int(),
-    status: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    anomaliesFlagged: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objFiscalDisclosureRow = defineObject({
+  apiName: "FiscalDisclosureRow",
+  displayName: "Fiscal Disclosure Row",
+  pluralDisplayName: "Fiscal Disclosure Rows",
+  description: "A single row of a public company's financial disclosure data, containing metrics such as revenue, operating income, and total assets.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    companyCode: str(),
+    fiscalYearLabel: str(),
+    revenueYen: dbl(),
+    operatingIncomeYen: dbl(),
+    totalAssetsYen: dbl(),
+    revenueGrowthPct: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,44 +184,25 @@ export const objPolicyRule = defineObject({
   apiName: "PolicyRule",
   displayName: "Policy Rule",
   pluralDisplayName: "Policy Rules",
-  description: "A statistical policy rule defining a multi-metric co-movement pattern that triggers flagging.",
+  description: "A governance rule that defines thresholds or conditions under which a fiscal disclosure row should be flagged or held.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     ruleName: str(),
-    thresholdRevenueGrowth: dbl(),
-    thresholdOperatingIncomeGrowth: dbl(),
-    thresholdTotalAssetsGrowth: dbl(),
+    ruleCategory: str(),
+    thresholdValue: dbl(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objScoreResult = defineObject({
-  apiName: "ScoreResult",
-  displayName: "Score Result",
-  pluralDisplayName: "Score Results",
-  description: "The composite anomaly score computed for a single fiscal disclosure row against active policy rules.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    compositeScore: dbl(),
-    scoreTimestamp: ts(),
-    confidenceLevel: dbl(),
-    isAboveThreshold: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    activationTimestamp: ts(),
+    deactivationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,20 +212,24 @@ export const objHoldLedgerEntry = defineObject({
   apiName: "HoldLedgerEntry",
   displayName: "Hold Ledger Entry",
   pluralDisplayName: "Hold Ledger Entrys",
-  description: "An append-only ledger entry recording that a flagged row is permanently held and never auto-published.",
+  description: "An append-only ledger record that permanently holds a flagged fiscal disclosure row, preventing any auto-publish or external disclosure.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     holdTimestamp: ts(),
+    holdReason: str(),
+    isPermanent: bool(),
     narrativeDraft: str(),
-    isPublished: bool(),
     reviewerNote: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,72 +239,81 @@ export const objLexiconTerm = defineObject({
   apiName: "LexiconTerm",
   displayName: "Lexicon Term",
   pluralDisplayName: "Lexicon Terms",
-  description: "A term in the domain lexicon used by the detection pipeline for consistent metric interpretation.",
+  description: "A term in the metsuke lexicon used to classify, describe, or annotate financial disclosure patterns and anomaly types.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    termName: str(),
-    termDefinition: str(),
-    isDeprecated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    termJapanese: str(),
+    termRomaji: str(),
+    termCategory: str(),
+    definition: str(),
+    isCanonical: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRowScannedByRun = defineLink({
-  apiName: "rowScannedByRun",
+export const objScoreResult = defineObject({
+  apiName: "ScoreResult",
+  displayName: "Score Result",
+  pluralDisplayName: "Score Results",
+  description: "The output of the anomaly scoring pipeline for a single fiscal disclosure row, containing the computed anomaly score and contributing factors.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    anomalyScore: dbl(),
+    scoreTimestamp: ts(),
+    contributingFactors: str(),
+    isAboveThreshold: bool(),
+    confidenceLevel: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkRunContainsDisclosureRow = defineLink({
+  apiName: "runContainsDisclosureRow",
   one: {
+    object: objDetectionRun,
+    metadata: {
+      apiName: "rowsScannedViaRunContainsDisclosureRow",
+      displayName: "rowsScannedViaRunContainsDisclosureRow",
+      pluralDisplayName: "rowsScannedViaRunContainsDisclosureRow",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objFiscalDisclosureRow,
     metadata: {
-      apiName: "scanningRuns",
-      displayName: "scanningRuns",
-      pluralDisplayName: "scanningRuns",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDetectionRun,
-    metadata: {
-      apiName: "scannedRows",
-      displayName: "scannedRows",
-      pluralDisplayName: "scannedRows",
+      apiName: "parentRun",
+      displayName: "parentRun",
+      pluralDisplayName: "parentRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRunAppliedRules = defineLink({
-  apiName: "runAppliedRules",
-  one: {
-    object: objDetectionRun,
-    metadata: {
-      apiName: "appliedRules",
-      displayName: "appliedRules",
-      pluralDisplayName: "appliedRules",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPolicyRule,
-    metadata: {
-      apiName: "applyingRuns",
-      displayName: "applyingRuns",
-      pluralDisplayName: "applyingRuns",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRowScoredByResult = defineLink({
-  apiName: "rowScoredByResult",
+export const linkRowScoredBy = defineLink({
+  apiName: "rowScoredBy",
   one: {
     object: objFiscalDisclosureRow,
     metadata: {
@@ -290,8 +335,8 @@ export const linkRowScoredByResult = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFlaggedRowHeldInLedger = defineLink({
-  apiName: "flaggedRowHeldInLedger",
+export const linkRowHeldByLedger = defineLink({
+  apiName: "rowHeldByLedger",
   one: {
     object: objFiscalDisclosureRow,
     metadata: {
@@ -313,59 +358,109 @@ export const linkFlaggedRowHeldInLedger = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRunUsedLexicon = defineLink({
-  apiName: "runUsedLexicon",
+export const linkRunGovernedByPolicy = defineLink({
+  apiName: "runGovernedByPolicy",
   one: {
     object: objDetectionRun,
     metadata: {
-      apiName: "lexiconTerms",
-      displayName: "lexiconTerms",
-      pluralDisplayName: "lexiconTerms",
+      apiName: "appliedRules",
+      displayName: "appliedRules",
+      pluralDisplayName: "appliedRules",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objLexiconTerm,
+    object: objPolicyRule,
     metadata: {
-      apiName: "referencingRuns",
-      displayName: "referencingRuns",
-      pluralDisplayName: "referencingRuns",
+      apiName: "governingRun",
+      displayName: "governingRun",
+      pluralDisplayName: "governingRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionFlagDisclosureRow = defineCreateObjectAction({
-  objectType: objFiscalDisclosureRow,
-  apiName: "flag-disclosure-row",
-  displayName: "Flag Disclosure Row",
-  description: "Marks a fiscal disclosure row as flagged based on policy rule evaluation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    companyName: reqStr(),
-    fiscalYear: reqStr(),
-    revenueGrowthPct: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkScoreAnnotatedByTerm = defineLink({
+  apiName: "scoreAnnotatedByTerm",
+  one: {
+    object: objScoreResult,
+    metadata: {
+      apiName: "annotatingTerms",
+      displayName: "annotatingTerms",
+      pluralDisplayName: "annotatingTerms",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objLexiconTerm,
+    metadata: {
+      apiName: "annotatedScore",
+      displayName: "annotatedScore",
+      pluralDisplayName: "annotatedScore",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "metsukeAnomalyDetectionToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "metsukeAnomalyDetectionGovernedRecords",
+      displayName: "metsukeAnomalyDetectionGovernedRecords",
+      pluralDisplayName: "metsukeAnomalyDetectionGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDetectionRun,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "metsukeAnomalyDetectionToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "metsukeAnomalyDetectionDomainItems",
+      displayName: "metsukeAnomalyDetectionDomainItems",
+      pluralDisplayName: "metsukeAnomalyDetectionDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDetectionRun,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionInitiateDetectionRun = defineCreateObjectAction({
   objectType: objDetectionRun,
   apiName: "initiate-detection-run",
   displayName: "Initiate Detection Run",
-  description: "Creates a new detection run record and begins scanning disclosure rows.",
+  description: "Creates a new DetectionRun for a specified company and fiscal year, triggering the metsuke statistical pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     runTimestamp: reqTs(),
-    pipelineVersion: reqStr(),
-    rowsScanned: reqInt(),
+    targetCompanyCode: reqStr(),
+    fiscalYearLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -378,13 +473,32 @@ export const actionComputeAnomalyScore = defineCreateObjectAction({
   objectType: objScoreResult,
   apiName: "compute-anomaly-score",
   displayName: "Compute Anomaly Score",
-  description: "Calculates the composite anomaly score for a disclosure row against active policy rules.",
+  description: "Computes the anomaly score for a fiscal disclosure row based on active policy rules and historical baselines.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    compositeScore: reqDbl(),
+    anomalyScore: reqDbl(),
     scoreTimestamp: reqTs(),
-    confidenceLevel: reqDbl(),
+    contributingFactors: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFlagDisclosureRow = defineCreateObjectAction({
+  objectType: objFiscalDisclosureRow,
+  apiName: "flag-disclosure-row",
+  displayName: "Flag Disclosure Row",
+  description: "Marks a fiscal disclosure row as flagged when its anomaly score exceeds the active policy threshold.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    companyCode: reqStr(),
+    fiscalYearLabel: reqStr(),
+    revenueYen: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,13 +511,13 @@ export const actionRecordPermanentHold = defineCreateObjectAction({
   objectType: objHoldLedgerEntry,
   apiName: "record-permanent-hold",
   displayName: "Record Permanent Hold",
-  description: "Appends a permanent hold entry to the ledger for a flagged row, preventing auto-publication.",
+  description: "Appends a permanent hold entry to the ledger for a flagged disclosure row, preventing any auto-publish.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     holdTimestamp: reqTs(),
-    narrativeDraft: reqStr(),
-    isPublished: reqBool(),
+    holdReason: reqStr(),
+    isPermanent: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -416,13 +530,13 @@ export const actionDeactivatePolicyRule = defineCreateObjectAction({
   objectType: objPolicyRule,
   apiName: "deactivate-policy-rule",
   displayName: "Deactivate Policy Rule",
-  description: "Sets a policy rule to inactive status, removing it from future detection runs.",
+  description: "Deactivates a policy rule, recording the deactivation timestamp and invalidating the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     ruleName: reqStr(),
-    thresholdRevenueGrowth: reqDbl(),
-    thresholdOperatingIncomeGrowth: reqDbl(),
+    ruleCategory: reqStr(),
+    thresholdValue: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
