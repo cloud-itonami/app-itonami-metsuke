@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagDisclosureRow {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    companyName: {
-      displayName: 'CompanyName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    companyCode: {
+      displayName: 'CompanyCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,8 +47,8 @@ export namespace flagDisclosureRow {
       nullable: false;
       type: 'string';
     };
-    fiscalYear: {
-      displayName: 'FiscalYear';
+    fiscalYearLabel: {
+      displayName: 'FiscalYearLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,26 +59,38 @@ export namespace flagDisclosureRow {
       nullable: false;
       type: 'string';
     };
-    operatingIncomeGrowthPct: {
-      displayName: 'OperatingIncomeGrowthPct';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    operatingIncomeYen: {
+      displayName: 'OperatingIncomeYen';
       multiplicity: false;
       nullable: true;
       type: 'double';
     };
-    operatingMarginPct: {
-      displayName: 'OperatingMarginPct';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     revenueGrowthPct: {
       displayName: 'RevenueGrowthPct';
       multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    revenueYen: {
+      displayName: 'RevenueYen';
+      multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    totalAssetsGrowthPct: {
-      displayName: 'TotalAssetsGrowthPct';
+    totalAssetsYen: {
+      displayName: 'TotalAssetsYen';
       multiplicity: false;
       nullable: true;
       type: 'double';
@@ -92,10 +110,12 @@ export namespace flagDisclosureRow {
   };
 
   /**
-   * Marks a fiscal disclosure row as flagged based on policy rule evaluation.
+   * Marks a fiscal disclosure row as flagged when its anomaly score exceeds the active policy threshold.
    */
   export interface Params {
-    readonly companyName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly companyCode: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,17 +125,21 @@ export namespace flagDisclosureRow {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fiscalYear: ActionParam.PrimitiveType<'string'>;
+    readonly fiscalYearLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly operatingIncomeGrowthPct?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly operatingMarginPct?: ActionParam.PrimitiveType<'double'> | null;
+    readonly operatingIncomeYen?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly revenueGrowthPct: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalAssetsGrowthPct?: ActionParam.PrimitiveType<'double'> | null;
+    readonly revenueGrowthPct?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly revenueYen: ActionParam.PrimitiveType<'double'>;
+
+    readonly totalAssetsYen?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace flagDisclosureRow {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a fiscal disclosure row as flagged based on policy rule evaluation.
+     * Marks a fiscal disclosure row as flagged when its anomaly score exceeds the active policy threshold.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagDisclosureRow.Params,
@@ -140,30 +164,33 @@ export namespace flagDisclosureRow {
 }
 
 /**
- * Marks a fiscal disclosure row as flagged based on policy rule evaluation.
+ * Marks a fiscal disclosure row as flagged when its anomaly score exceeds the active policy threshold.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} companyName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} companyCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fiscalYear
+ * @param {ActionParam.PrimitiveType<"string">} fiscalYearLabel
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [operatingIncomeGrowthPct]
- * @param {ActionParam.PrimitiveType<"double">} [operatingMarginPct]
- * @param {ActionParam.PrimitiveType<"double">} revenueGrowthPct
- * @param {ActionParam.PrimitiveType<"double">} [totalAssetsGrowthPct]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [operatingIncomeYen]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [revenueGrowthPct]
+ * @param {ActionParam.PrimitiveType<"double">} revenueYen
+ * @param {ActionParam.PrimitiveType<"double">} [totalAssetsYen]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagDisclosureRow extends ActionDefinition<flagDisclosureRow.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagDisclosureRow';
-    description: 'Marks a fiscal disclosure row as flagged based on policy rule evaluation.';
+    description: 'Marks a fiscal disclosure row as flagged when its anomaly score exceeds the active policy threshold.';
     displayName: 'Flag Disclosure Row';
     modifiedEntities: {
       FiscalDisclosureRow: {

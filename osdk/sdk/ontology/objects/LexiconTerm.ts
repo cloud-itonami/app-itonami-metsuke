@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DetectionRun } from './DetectionRun.js';
+import type { ScoreResult } from './ScoreResult.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +17,45 @@ import type {
 
 export namespace LexiconTerm {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'definition'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeprecated'
-    | 'termDefinition'
-    | 'termName'
+    | 'isCanonical'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'termCategory'
+    | 'termJapanese'
+    | 'termRomaji'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencingRuns: $SingleLinkAccessor<DetectionRun>;
+    readonly annotatedScore: $SingleLinkAccessor<ScoreResult>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Definition'
+     */
+    readonly definition: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,21 +83,39 @@ export namespace LexiconTerm {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeprecated'
+     *   display name: 'IsCanonical'
      */
-    readonly isDeprecated: $PropType['boolean'] | undefined;
+    readonly isCanonical: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TermDefinition'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly termDefinition: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TermName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly termName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TermCategory'
+     */
+    readonly termCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TermJapanese'
+     */
+    readonly termJapanese: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TermRomaji'
+     */
+    readonly termRomaji: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +158,7 @@ export interface LexiconTerm extends $ObjectTypeDefinition {
     strictProps: LexiconTerm.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LexiconTerm';
-    description: 'A term in the domain lexicon used by the detection pipeline for consistent metric interpretation.';
+    description: 'A term in the metsuke lexicon used to classify, describe, or annotate financial disclosure patterns and anomaly types.';
     displayName: 'Lexicon Term';
     icon: {
       type: 'blueprint';
@@ -132,13 +167,13 @@ export interface LexiconTerm extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencingRuns: $ObjectMetadata.Link<DetectionRun, false>;
+      annotatedScore: $ObjectMetadata.Link<ScoreResult, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +182,21 @@ export interface LexiconTerm extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Definition'
+       */
+      definition: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +224,39 @@ export interface LexiconTerm extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeprecated'
+       *   display name: 'IsCanonical'
        */
-      isDeprecated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCanonical: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TermDefinition'
+       *   display name: 'OntologyVerificationState'
        */
-      termDefinition: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TermName'
+       *   display name: 'RepositoryAnchorId'
        */
-      termName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TermCategory'
+       */
+      termCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TermJapanese'
+       */
+      termJapanese: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TermRomaji'
+       */
+      termRomaji: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

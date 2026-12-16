@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-metsuke
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.metsukeanomalydetection.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-metsuke")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6536)
+    (:md/sha256 "89da121d772d47beb557bdc06d5293f2c10d616512ea5a7de9ae0d9223df994c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MATURITY.md")
+    (:md/role :doc)
+    (:md/bytes 4725)
+    (:md/sha256 "3e0bce1f7c4fa745530ec96d97d2a034f8838cd72fca935aba3222890741d825"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 5871)
+    (:md/sha256 "b9dea42343c8ca6cf01a53b6d57c13a5d6e0c5941928127acafb8d1960e81f6c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "reports/latest-scan.md")
+    (:md/role :doc)
+    (:md/bytes 2332)
+    (:md/sha256 "6d134005c8b56c3142596b757502d917ed0df8816991689f96737c798fcffa37"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "reports/scans/2026-07-20.md")
+    (:md/role :doc)
+    (:md/bytes 2332)
+    (:md/sha256 "6d134005c8b56c3142596b757502d917ed0df8816991689f96737c798fcffa37"))
+
+)

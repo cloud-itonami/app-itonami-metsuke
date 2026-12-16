@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FiscalDisclosureRow } from './FiscalDisclosureRow.js';
+import type { LexiconTerm } from './LexiconTerm.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,19 +18,24 @@ import type {
 
 export namespace ScoreResult {
   export type PropertyKeys =
-    | 'compositeScore'
+    | 'anomalyScore'
+    | 'canonicalTargetId'
     | 'confidenceLevel'
+    | 'contributingFactors'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isAboveThreshold'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'scoreTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly annotatingTerms: LexiconTerm.ObjectSet;
     readonly scoredRow: $SingleLinkAccessor<FiscalDisclosureRow>;
   }
 
@@ -37,15 +43,27 @@ export namespace ScoreResult {
     /**
      *   property status: active
      *
-     *   display name: 'CompositeScore'
+     *   display name: 'AnomalyScore'
      */
-    readonly compositeScore: $PropType['double'] | undefined;
+    readonly anomalyScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ConfidenceLevel'
      */
     readonly confidenceLevel: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContributingFactors'
+     */
+    readonly contributingFactors: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,6 +100,18 @@ export namespace ScoreResult {
      *   display name: 'IsAboveThreshold'
      */
     readonly isAboveThreshold: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +160,7 @@ export interface ScoreResult extends $ObjectTypeDefinition {
     strictProps: ScoreResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ScoreResult';
-    description: 'The composite anomaly score computed for a single fiscal disclosure row against active policy rules.';
+    description: 'The output of the anomaly scoring pipeline for a single fiscal disclosure row, containing the computed anomaly score and contributing factors.';
     displayName: 'Score Result';
     icon: {
       type: 'blueprint';
@@ -139,12 +169,13 @@ export interface ScoreResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      annotatingTerms: $ObjectMetadata.Link<LexiconTerm, true>;
       scoredRow: $ObjectMetadata.Link<FiscalDisclosureRow, false>;
     };
     pluralDisplayName: '';
@@ -154,15 +185,27 @@ export interface ScoreResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompositeScore'
+       *   display name: 'AnomalyScore'
        */
-      compositeScore: $PropertyDef<'double', 'nullable', 'single'>;
+      anomalyScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ConfidenceLevel'
        */
       confidenceLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContributingFactors'
+       */
+      contributingFactors: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +242,18 @@ export interface ScoreResult extends $ObjectTypeDefinition {
        *   display name: 'IsAboveThreshold'
        */
       isAboveThreshold: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

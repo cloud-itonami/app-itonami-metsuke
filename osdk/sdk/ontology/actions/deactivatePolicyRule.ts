@@ -11,10 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivatePolicyRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activationTimestamp: {
+      displayName: 'ActivationTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    deactivationTimestamp: {
+      displayName: 'DeactivationTimestamp';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -47,28 +65,34 @@ export namespace deactivatePolicyRule {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleCategory: {
+      displayName: 'RuleCategory';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     ruleName: {
       displayName: 'RuleName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    thresholdOperatingIncomeGrowth: {
-      displayName: 'ThresholdOperatingIncomeGrowth';
+    thresholdValue: {
+      displayName: 'ThresholdValue';
       multiplicity: false;
       nullable: false;
-      type: 'double';
-    };
-    thresholdRevenueGrowth: {
-      displayName: 'ThresholdRevenueGrowth';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    thresholdTotalAssetsGrowth: {
-      displayName: 'ThresholdTotalAssetsGrowth';
-      multiplicity: false;
-      nullable: true;
       type: 'double';
     };
     updatedAt: {
@@ -86,10 +110,16 @@ export namespace deactivatePolicyRule {
   };
 
   /**
-   * Sets a policy rule to inactive status, removing it from future detection runs.
+   * Deactivates a policy rule, recording the deactivation timestamp and invalidating the validation digest.
    */
   export interface Params {
+    readonly activationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deactivationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +131,15 @@ export namespace deactivatePolicyRule {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ruleCategory: ActionParam.PrimitiveType<'string'>;
+
     readonly ruleName: ActionParam.PrimitiveType<'string'>;
 
-    readonly thresholdOperatingIncomeGrowth: ActionParam.PrimitiveType<'double'>;
-
-    readonly thresholdRevenueGrowth: ActionParam.PrimitiveType<'double'>;
-
-    readonly thresholdTotalAssetsGrowth?: ActionParam.PrimitiveType<'double'> | null;
+    readonly thresholdValue: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace deactivatePolicyRule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets a policy rule to inactive status, removing it from future detection runs.
+     * Deactivates a policy rule, recording the deactivation timestamp and invalidating the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivatePolicyRule.Params,
@@ -132,29 +164,33 @@ export namespace deactivatePolicyRule {
 }
 
 /**
- * Sets a policy rule to inactive status, removing it from future detection runs.
+ * Deactivates a policy rule, recording the deactivation timestamp and invalidating the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deactivationTimestamp]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} ruleCategory
  * @param {ActionParam.PrimitiveType<"string">} ruleName
- * @param {ActionParam.PrimitiveType<"double">} thresholdOperatingIncomeGrowth
- * @param {ActionParam.PrimitiveType<"double">} thresholdRevenueGrowth
- * @param {ActionParam.PrimitiveType<"double">} [thresholdTotalAssetsGrowth]
+ * @param {ActionParam.PrimitiveType<"double">} thresholdValue
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deactivatePolicyRule extends ActionDefinition<deactivatePolicyRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivatePolicyRule';
-    description: 'Sets a policy rule to inactive status, removing it from future detection runs.';
+    description: 'Deactivates a policy rule, recording the deactivation timestamp and invalidating the validation digest.';
     displayName: 'Deactivate Policy Rule';
     modifiedEntities: {
       PolicyRule: {

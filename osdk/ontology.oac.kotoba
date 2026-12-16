@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-metsuke")
   (:iri-base "https://itonami.cloud/ns/metsuke-anomaly-detection#")
-
-  (class :metsuke-anomaly-detection/FiscalDisclosureRow
-    (:extends [:kotoba/Resource])
-    (:implements [:metsuke-anomaly-detection/DomainGovernedArtifact])
-    (:primary-key :metsuke-anomaly-detection/entityId)
-    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/companyName :metsuke-anomaly-detection/fiscalYear :metsuke-anomaly-detection/revenueGrowthPct :metsuke-anomaly-detection/operatingIncomeGrowthPct :metsuke-anomaly-detection/totalAssetsGrowthPct :metsuke-anomaly-detection/operatingMarginPct])
-    (:invariant "A flagged FiscalDisclosureRow must always have a corresponding HoldLedgerEntry with isPublished set to false.")
-    (:meaning "governance"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :metsuke-anomaly-detection/DetectionRun
     (:extends [:kotoba/Resource])
-    (:implements [:metsuke-anomaly-detection/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :metsuke-anomaly-detection/entityId)
-    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/runTimestamp :metsuke-anomaly-detection/pipelineVersion :metsuke-anomaly-detection/rowsScanned :metsuke-anomaly-detection/rowsFlagged :metsuke-anomaly-detection/status])
-    (:invariant "A ScoreResult with isAboveThreshold true must have a compositeScore greater than or equal to the active PolicyRule threshold.")
-    (:meaning "validation"))
+    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/runTimestamp :metsuke-anomaly-detection/targetCompanyCode :metsuke-anomaly-detection/fiscalYearLabel :metsuke-anomaly-detection/pipelineStatus :metsuke-anomaly-detection/rowsScanned :metsuke-anomaly-detection/anomaliesFlagged])
+    (:invariant "isPermanent == true AND holdTimestamp is not null for every HoldLedgerEntry linked to a flagged FiscalDisclosureRow.")
+    (:meaning "Enforces that no flagged disclosure row auto-publishes; every flagged row must terminate at a permanent hold in the append-only ledger."))
+
+  (class :metsuke-anomaly-detection/FiscalDisclosureRow
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :metsuke-anomaly-detection/entityId)
+    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/companyCode :metsuke-anomaly-detection/fiscalYearLabel :metsuke-anomaly-detection/revenueYen :metsuke-anomaly-detection/operatingIncomeYen :metsuke-anomaly-detection/totalAssetsYen :metsuke-anomaly-detection/revenueGrowthPct])
+    (:invariant "narrativeDraft contains no assertive verb forms and is always phrased as a hypothesis.")
+    (:meaning "Ensures that narrative drafts attached to flagged rows are hedged and falsifiable, never asserting wrongdoing."))
 
   (class :metsuke-anomaly-detection/PolicyRule
     (:extends [:kotoba/Resource])
-    (:implements [:metsuke-anomaly-detection/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :metsuke-anomaly-detection/entityId)
-    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/ruleName :metsuke-anomaly-detection/thresholdRevenueGrowth :metsuke-anomaly-detection/thresholdOperatingIncomeGrowth :metsuke-anomaly-detection/thresholdTotalAssetsGrowth :metsuke-anomaly-detection/isActive])
-    (:invariant "HoldLedgerEntry records are immutable once created; no update action may modify holdTimestamp or narrativeDraft.")
-    (:meaning "integrity"))
-
-  (class :metsuke-anomaly-detection/ScoreResult
-    (:extends [:kotoba/Resource])
-    (:implements [:metsuke-anomaly-detection/DomainGovernedArtifact])
-    (:primary-key :metsuke-anomaly-detection/entityId)
-    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/compositeScore :metsuke-anomaly-detection/scoreTimestamp :metsuke-anomaly-detection/confidenceLevel :metsuke-anomaly-detection/isAboveThreshold])
-    (:invariant "A DetectionRun with status completed must have rowsScanned greater than zero and all scanned FiscalDisclosureRows linked.")
-    (:meaning "completeness"))
+    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/ruleName :metsuke-anomaly-detection/ruleCategory :metsuke-anomaly-detection/thresholdValue :metsuke-anomaly-detection/isActive :metsuke-anomaly-detection/activationTimestamp :metsuke-anomaly-detection/deactivationTimestamp])
+    (:invariant "egressPermitted == false on DetectionRun unless an explicit governance override has been recorded.")
+    (:meaning "Enforces the Green-Cross ADR-2608130100 egress posture, ensuring no data leaves the actor boundary without explicit permission."))
 
   (class :metsuke-anomaly-detection/HoldLedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:metsuke-anomaly-detection/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :metsuke-anomaly-detection/entityId)
-    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/holdTimestamp :metsuke-anomaly-detection/narrativeDraft :metsuke-anomaly-detection/isPublished :metsuke-anomaly-detection/reviewerNote])
-    (:invariant "A DetectionRun may only reference LexiconTerms where isDeprecated is false.")
-    (:meaning "governance"))
+    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/holdTimestamp :metsuke-anomaly-detection/holdReason :metsuke-anomaly-detection/isPermanent :metsuke-anomaly-detection/narrativeDraft :metsuke-anomaly-detection/reviewerNote])
+    (:invariant "COUNT(LexiconTerm WHERE isCanonical == true AND termCategory == X) == 1 for each termCategory.")
+    (:meaning "Guarantees that each concept category has exactly one canonical lexicon term."))
 
   (class :metsuke-anomaly-detection/LexiconTerm
     (:extends [:kotoba/Resource])
-    (:implements [:metsuke-anomaly-detection/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :metsuke-anomaly-detection/entityId)
-    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/termName :metsuke-anomaly-detection/termDefinition :metsuke-anomaly-detection/isDeprecated])
+    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/termJapanese :metsuke-anomaly-detection/termRomaji :metsuke-anomaly-detection/termCategory :metsuke-anomaly-detection/definition :metsuke-anomaly-detection/isCanonical])
+    (:invariant "isActive == true XOR (deactivationTimestamp is not null) for every PolicyRule.")
+    (:meaning "Manages the lifecycle of policy rules, ensuring rules cannot be active and deactivated simultaneously."))
+
+  (class :metsuke-anomaly-detection/ScoreResult
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :metsuke-anomaly-detection/entityId)
+    (:required [:metsuke-anomaly-detection/entityId :metsuke-anomaly-detection/anomalyScore :metsuke-anomaly-detection/scoreTimestamp :metsuke-anomaly-detection/contributingFactors :metsuke-anomaly-detection/isAboveThreshold :metsuke-anomaly-detection/confidenceLevel])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A term in the domain lexicon used by the detection pipeline for consistent metric interpretation."))
+    (:meaning "The output of the anomaly scoring pipeline for a single fiscal disclosure row, containing the computed anomaly score and contributing factors."))
 
-  (relation :metsuke-anomaly-detection/rowScannedByRun
-    (:from :metsuke-anomaly-detection/FiscalDisclosureRow)
-    (:to :metsuke-anomaly-detection/DetectionRun)
-    (:foreign-key :metsuke-anomaly-detection/entityId))
-
-  (relation :metsuke-anomaly-detection/runAppliedRules
+  (relation :metsuke-anomaly-detection/runContainsDisclosureRow
     (:from :metsuke-anomaly-detection/DetectionRun)
-    (:to :metsuke-anomaly-detection/PolicyRule)
+    (:to :metsuke-anomaly-detection/FiscalDisclosureRow)
     (:foreign-key :metsuke-anomaly-detection/entityId))
 
-  (relation :metsuke-anomaly-detection/rowScoredByResult
+  (relation :metsuke-anomaly-detection/rowScoredBy
     (:from :metsuke-anomaly-detection/FiscalDisclosureRow)
     (:to :metsuke-anomaly-detection/ScoreResult)
     (:foreign-key :metsuke-anomaly-detection/entityId))
 
-  (relation :metsuke-anomaly-detection/flaggedRowHeldInLedger
+  (relation :metsuke-anomaly-detection/rowHeldByLedger
     (:from :metsuke-anomaly-detection/FiscalDisclosureRow)
     (:to :metsuke-anomaly-detection/HoldLedgerEntry)
     (:foreign-key :metsuke-anomaly-detection/entityId))
 
-  (relation :metsuke-anomaly-detection/runUsedLexicon
+  (relation :metsuke-anomaly-detection/runGovernedByPolicy
     (:from :metsuke-anomaly-detection/DetectionRun)
+    (:to :metsuke-anomaly-detection/PolicyRule)
+    (:foreign-key :metsuke-anomaly-detection/entityId))
+
+  (relation :metsuke-anomaly-detection/scoreAnnotatedByTerm
+    (:from :metsuke-anomaly-detection/ScoreResult)
     (:to :metsuke-anomaly-detection/LexiconTerm)
     (:foreign-key :metsuke-anomaly-detection/entityId))
 
-  (action :metsuke-anomaly-detection/flag-disclosure-row
-    (:target :metsuke-anomaly-detection/FiscalDisclosureRow)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a fiscal disclosure row as flagged based on policy rule evaluation."))
+  (cross-relation :metsuke-anomaly-detection/metsukeAnomalyDetectionToRepositoryAnchor
+    (:from :metsuke-anomaly-detection/DetectionRun)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :metsuke-anomaly-detection/repositoryAnchorId))
+
+  (cross-relation :metsuke-anomaly-detection/metsukeAnomalyDetectionToCanonicalParent
+    (:from :metsuke-anomaly-detection/DetectionRun)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :metsuke-anomaly-detection/canonicalTargetId))
 
   (action :metsuke-anomaly-detection/initiate-detection-run
     (:target :metsuke-anomaly-detection/DetectionRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new detection run record and begins scanning disclosure rows."))
+    (:meaning "Creates a new DetectionRun for a specified company and fiscal year, triggering the metsuke statistical pipeline."))
 
   (action :metsuke-anomaly-detection/compute-anomaly-score
     (:target :metsuke-anomaly-detection/ScoreResult)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Calculates the composite anomaly score for a disclosure row against active policy rules."))
+    (:meaning "Computes the anomaly score for a fiscal disclosure row based on active policy rules and historical baselines."))
+
+  (action :metsuke-anomaly-detection/flag-disclosure-row
+    (:target :metsuke-anomaly-detection/FiscalDisclosureRow)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a fiscal disclosure row as flagged when its anomaly score exceeds the active policy threshold."))
 
   (action :metsuke-anomaly-detection/record-permanent-hold
     (:target :metsuke-anomaly-detection/HoldLedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends a permanent hold entry to the ledger for a flagged row, preventing auto-publication."))
+    (:meaning "Appends a permanent hold entry to the ledger for a flagged disclosure row, preventing any auto-publish."))
 
   (action :metsuke-anomaly-detection/deactivate-policy-rule
     (:target :metsuke-anomaly-detection/PolicyRule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets a policy rule to inactive status, removing it from future detection runs."))
+    (:meaning "Deactivates a policy rule, recording the deactivation timestamp and invalidating the validation digest."))
 
 )
